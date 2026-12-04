@@ -26,6 +26,22 @@ public class GUIConsole extends JFrame implements ChatIF {
     public GUIConsole(String host, int port) {
         super("Simple Chat GUI");
 
+        // SET AND CHANGE FONT SIZE
+        Font myFont = new Font("SansSerif", Font.PLAIN, 19);
+
+        // Apply it to the chat display area
+        messageList.setFont(myFont);
+
+        // Apply it to all buttons, labels, and text fields in your bottom panel
+        JComponent[] components = {
+                closeB, openB, sendB, quitB,
+                portTxF, hostTxF, userTxF, messageTxF,
+                portLB, hostLB, userLB, messageLB
+        };
+        for (JComponent comp : components) {
+            comp.setFont(myFont);
+        }
+
         setSize(300, 400);
         setLayout(new BorderLayout(5, 5));
 
@@ -63,7 +79,8 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (client != null && client.isConnected()) {
                     display("You are already connected\n");
-                } else {
+                }
+                else {
                     String host = hostTxF.getText();
                     int port = Integer.parseInt(portTxF.getText());
                     String userName = userTxF.getText();
