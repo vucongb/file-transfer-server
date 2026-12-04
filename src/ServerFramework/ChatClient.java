@@ -51,7 +51,6 @@ public class ChatClient extends AbstractClient {
         System.out.println("User Name: " + userName);
         Envelope env = new Envelope("login", userName, "");
         sendToServer(env);
-
     }
 
     //Instance methods ************************************************
