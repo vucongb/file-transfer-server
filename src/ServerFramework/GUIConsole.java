@@ -15,7 +15,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     private final JButton quitB = new JButton("Quit");
     private final JTextField portTxF = new JTextField("5555");
     private final JTextField hostTxF = new JTextField("127.0.0.1");
-    private final JTextField userTxF = new JTextField("        ");
+    private final JTextField userTxF = new JTextField("");
     private final JTextField messageTxF = new JTextField("");
     private final JLabel portLB = new JLabel("Port: ", JLabel.RIGHT);
     private final JLabel hostLB = new JLabel("Host: ", JLabel.RIGHT);
@@ -113,7 +113,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     //Test driver
-    static void main(String[] args) {
+    public static void main(String[] args) {
         GUIConsole gui = new GUIConsole("127.0.0.1", 5555);
     }
 }

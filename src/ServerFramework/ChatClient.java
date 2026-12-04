@@ -128,7 +128,6 @@ public class ChatClient extends AbstractClient {
         if (message.equals("#quit")) {
             clientUI.display("Shutting Down Client");
             quit();
-
         }
         else if (message.equals("#logoff")) {
             clientUI.display("Disconnecting from server");
@@ -138,23 +137,23 @@ public class ChatClient extends AbstractClient {
             catch (IOException e) {
             }
         }
-        else if (message.indexOf("#setHost") > 0) {
+        else if (message.indexOf("#setHost") == 0) {
 
             if (isConnected()) {
                 clientUI.display("Cannot change host while connected");
             }
             else {
-                setHost(message.substring(8));
+                setHost(message.substring(9));
             }
 
         }
-        else if (message.indexOf("#setPort") > 0) {
+        else if (message.indexOf("#setPort") == 0) {
 
             if (isConnected()) {
                 clientUI.display("Cannot change port while connected");
             }
             else {
-                setPort(Integer.parseInt(message.substring(8)));
+                setPort(Integer.parseInt(message.substring(9)));
             }
 
         }
