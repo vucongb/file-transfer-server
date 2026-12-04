@@ -2,6 +2,9 @@ package ServerFramework;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  * This class overrides some of the methods defined in the abstract superclass
@@ -72,17 +75,21 @@ public class ChatClient extends AbstractClient {
 
     public void handleEvelopeFromServer(Object msg) {
         Envelope env = (Envelope) msg;
-        if (env.getCommand().equals("who")) {
 
+        if (env.getCommand().equals("who")) {
             ArrayList<String> users = (ArrayList<String>) env.getArg2();
             System.out.println("count:" + users.size());
             for (int i = 0; i < users.size(); i++) {
 
                 clientUI.display(users.get(i));
             }
-
         }
-
+        else if (env.getCommand().equals(Envelope.FTP_LIST)) {
+            receiveFileList(env);
+        }
+        else if (env.getCommand().equals(Envelope.FTP_GET)) {
+            receiveFile(env);
+        }
     }
 
     /**
@@ -210,6 +217,31 @@ public class ChatClient extends AbstractClient {
                 e.printStackTrace();
             }
         }
+    }
+
+    // Vu: Send the chosen file to the server as #ftpUpload
+    public void uploadFile(File file) {
+        //
+    }
+
+    // Dhipa: ask the server for the list of uploaded files
+    public void requestFileList() {
+        //
+    }
+
+    // Dhipa: the server answered #ftplist
+    private void receiveFileList(Envelope env) {
+        //
+    }
+
+    // Dhipa: ask the server for one file
+    public void requestFile(String fileName) {
+        //
+    }
+
+    // Dhipa: the server answered #ftpget with the file's bytes
+    private void receiveFile(Envelope env) {
+        //
     }
 
     //Hook method implementations
