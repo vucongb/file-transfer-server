@@ -226,12 +226,19 @@ public class ChatClient extends AbstractClient {
 
     // Dhipa: ask the server for the list of uploaded files
     public void requestFileList() {
-        //
+        try {
+        sendToServer(new Envelope(Envelope.FTP_LIST, ""));
+    }
+    catch (IOException e) {
+        clientUI.display("Could not ask for the file list. Are you connected?");
+    }
     }
 
     // Dhipa: the server answered #ftplist
+    @SuppressWarnings("unchecked")
     private void receiveFileList(Envelope env) {
-        //
+        ArrayList<String> files = (ArrayList<String>) env.getArg2();
+    clientUI.showFileList(files); 
     }
 
     // Dhipa: ask the server for one file
