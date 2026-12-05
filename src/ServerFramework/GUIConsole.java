@@ -234,6 +234,8 @@ public class GUIConsole extends JFrame implements ChatIF {
                 }
             }
         });
+
+
     }
 
     private void setupListControls() {
