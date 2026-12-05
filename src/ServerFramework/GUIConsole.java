@@ -212,7 +212,17 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupUploadControls() {
+        browseB.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                final JFileChooser fc = new JFileChooser();
+                int returnVal = fc.showOpenDialog(GUIConsole.this);
 
+                if (returnVal == JFileChooser.APPROVE_OPTION) {
+                    selectedFile = fc.getSelectedFile();
+                    fileLB.setText("Selected file: " + selectedFile.getName());
+                }
+            }
+        });
     }
 
     private void setupListControls() {

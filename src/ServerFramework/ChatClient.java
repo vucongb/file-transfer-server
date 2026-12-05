@@ -126,7 +126,7 @@ public class ChatClient extends AbstractClient {
     }
 
     public void connectionClosed() {
-        System.out.println("Connection closed");
+        clientUI.display("Disconnected from server");
     }
 
     public void handleClientCommand(String message) {
@@ -136,7 +136,7 @@ public class ChatClient extends AbstractClient {
             quit();
         }
         else if (message.equals("#logoff")) {
-            clientUI.display("Disconnected from server");
+            clientUI.display("Disconnecting from server");
             try {
                 closeConnection();
             }
