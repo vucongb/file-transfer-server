@@ -221,7 +221,20 @@ public class ChatClient extends AbstractClient {
 
     // Vu: Send the chosen file to the server as #ftpUpload
     public void uploadFile(File file) {
-
+        if (file == null) {
+            clientUI.display("Please select a file");
+        }
+        else {
+            try {
+                // read all bytes from a file
+                byte[] bytesFromFile = Files.readAllBytes(file.toPath());
+                // then put everything (command, name, bytes) in an envelope and send to server
+                sendToServer(new Envelope(Envelope.FTP_UPLOAD, file.getName(), bytesFromFile));
+            }
+            catch (IOException e) {
+                clientUI.display("Couldn't upload the file!");
+            }
+        }
     }
 
     // Dhipa: ask the server for the list of uploaded files

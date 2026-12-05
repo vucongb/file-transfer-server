@@ -235,7 +235,13 @@ public class GUIConsole extends JFrame implements ChatIF {
             }
         });
 
-
+        uploadB.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (checkConnected()) {
+                    client.uploadFile(selectedFile);
+                }
+            }
+        });
     }
 
     private void setupListControls() {
