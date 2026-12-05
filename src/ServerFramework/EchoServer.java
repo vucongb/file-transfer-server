@@ -105,7 +105,18 @@ public class EchoServer extends AbstractServer {
 
     // Dhipa: #fptlist -> send back the names of the files in uploads/
     private void handleFileList(Envelope env, ConnectionToClient client) {
-        //
+        ArrayList<String> files = new ArrayList<>();
+    String[] names = UPLOADS.toFile().list();
+
+    if (names != null) {
+        for (String name : names) {
+            files.add(name);
+        }
+    }
+
+    sendDirectlyToClient(
+        new Envelope(Envelope.FTP_LIST, "", files), client
+    );
     }
 
     // Dhipa: #fptget -> send back the bytes of uploads/<name>
