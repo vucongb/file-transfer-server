@@ -1,5 +1,6 @@
 package ServerFramework;
 
+import java.util.ArrayList;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
@@ -148,6 +149,16 @@ public class GUIConsole extends JFrame implements ChatIF {
         });
     }
 
+    @Override
+    public void showFileList(ArrayList<String> files) {
+    SwingUtilities.invokeLater(() -> {
+        fileListModel.clear();
+        for (String file : files) {
+            fileListModel.addElement(file);
+        }
+    });
+}
+    
     public void connectToServer(String host, int port, String userName) {
         try {
             System.out.println("User Name as of C2Server:" + userName);
@@ -226,6 +237,11 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupListControls() {
+       refreshB.addActionListener(e -> {
+        if (checkConnected()) {
+            client.requestFileList();
+        }
+    }); 
     }
 
     private void setupDownloadControls() {
