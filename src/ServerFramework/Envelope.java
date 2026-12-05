@@ -4,6 +4,10 @@ import java.io.Serializable;
 
 public class Envelope implements Serializable {
 
+    public static final String FTP_UPLOAD = "#ftpUpload";
+    public static final String FTP_LIST = "#ftplist";
+    public static final String FTP_GET = "#ftpget";
+
     private String command;
     private String arg1;
     private Object arg2;

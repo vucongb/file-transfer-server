@@ -1,6 +1,11 @@
 package ServerFramework;
 
 import java.util.ArrayList;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class EchoServer extends AbstractServer {
     //Class variables *************************************************
@@ -23,7 +28,8 @@ public class EchoServer extends AbstractServer {
 
         try {
             this.listen(); //Start listening for connections
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             System.out.println("ERROR - Could not listen for clients!");
         }
 
@@ -55,24 +61,56 @@ public class EchoServer extends AbstractServer {
             client.setInfo("userName", userName);
             client.setInfo("room", "lobby");
             this.sendToAllClients(userName + " has just joined.");
-        } else if (env.getCommand().equals("join")) {
+        }
+        else if (env.getCommand().equals("join")) {
             client.setInfo("room", env.getArg1());
             this.sendDirectlyToClient("You are now in " + env.getArg1(), client);
 
-        } else if (env.getCommand().equals("pm")) {
+        }
+        else if (env.getCommand().equals("pm")) {
             String user = env.getArg1();
             String msg = env.getArg2().toString();
 
             msg = "From: " + client.getInfo("userName") + ":+" + msg;
             this.sendToAClient(msg, user);
-        } else if (env.getCommand().equals("yell")) {
+        }
+        else if (env.getCommand().equals("yell")) {
             this.sendToAllClients(client.getInfo("userName") + " yelled:" + env.getArg1());
-        } else if (env.getCommand().equals("who")) {
+        }
+        else if (env.getCommand().equals("who")) {
             ArrayList<String> users = getUsers();
             env.setArg2(users);
             this.sendDirectlyToClient(env, client);
-
         }
+        else if (env.getCommand().equals(Envelope.FTP_UPLOAD)) {
+            handleUpload(env, client);
+        }
+        else if (env.getCommand().equals(Envelope.FTP_LIST)) {
+            handleFileList(env, client);
+        }
+        else if (env.getCommand().equals(Envelope.FTP_GET)) {
+            handleDownload(env, client);
+        }
+    }
+
+    // FILE TRANSFER
+
+    // The folder where uploaded files are kept (made in the working directory)
+    private static final Path UPLOADS = Paths.get("uploads");
+
+    // Vu: #ftpUpload -> save the bytes as uploads/<name>
+    private void handleUpload(Envelope env, ConnectionToClient client) {
+        //
+    }
+
+    // Dhipa: #fptlist -> send back the names of the files in uploads/
+    private void handleFileList(Envelope env, ConnectionToClient client) {
+        //
+    }
+
+    // Dhipa: #fptget -> send back the bytes of uploads/<name>
+    private void handleDownload(Envelope env, ConnectionToClient client) {
+        //
     }
 
     public void sendDirectlyToClient(Object message, ConnectionToClient client) {
@@ -157,19 +195,14 @@ public class EchoServer extends AbstractServer {
      * @param args[0] The port number to listen on. Defaults to 5555 if no
      *                argument is entered.
      */
-    static void main(String[] args) {
+    public static void main(String[] args) {
         int port = 0; //Port to listen on
 
         port = DEFAULT_PORT; //Set port to 5555
 
         EchoServer sv = new EchoServer(port);
 
-        try {
-            sv.listen(); //Start listening for connections
-        } catch (Exception ex) {
-            System.out.println("ERROR - Could not listen for clients!");
-        }
-
+        // I removed the try catch block here because the constructor already called it
     }
 
     protected void clientConnected(ConnectionToClient client) {

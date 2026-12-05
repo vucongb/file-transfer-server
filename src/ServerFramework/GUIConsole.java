@@ -3,67 +3,180 @@ package ServerFramework;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
+import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class GUIConsole extends JFrame implements ChatIF {
 
     ChatClient client;
 
-    private final JButton closeB = new JButton("Close");
-    private final JButton openB = new JButton("Open");
+    LocalDateTime now;
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("(HH:mm:ss)");
+
     private final JButton sendB = new JButton("Send");
-    private final JButton quitB = new JButton("Quit");
+
+    private final JButton refreshB = new JButton("Refresh");
+
+    private final JButton downloadB = new JButton("Download");
+
+    private final JButton browseB = new JButton("Browse");
+
+    private final JButton uploadB = new JButton("Upload");
+    private final JButton connectB = new JButton("Connect");
+    private final JButton disconnectB = new JButton("Disconnect");
+
+    private File selectedFile;
+
     private final JTextField portTxF = new JTextField("5555");
     private final JTextField hostTxF = new JTextField("127.0.0.1");
-    private final JTextField userTxF = new JTextField("        ");
+    private final JTextField userTxF = new JTextField("");
     private final JTextField messageTxF = new JTextField("");
-    private final JLabel portLB = new JLabel("Port: ", JLabel.RIGHT);
-    private final JLabel hostLB = new JLabel("Host: ", JLabel.RIGHT);
-    private final JLabel userLB = new JLabel("User Name: ", JLabel.RIGHT);
-    private final JLabel messageLB = new JLabel("Message: ", JLabel.RIGHT);
     private final JTextArea messageList = new JTextArea();
+
+    private JLabel fileLB = new JLabel("No file selected");
+
+    private DefaultListModel<String> fileListModel = new DefaultListModel<>();
+
+    private JList<String> fileList = new JList<>(fileListModel);
 
     public GUIConsole(String host, int port) {
         super("Simple Chat GUI");
 
-        setSize(300, 400);
+        // SET AND CHANGE FONT SIZE
+        Font myFont = new Font("SansSerif", Font.PLAIN, 19);
+
+        setSize(800, 400);
         setLayout(new BorderLayout(5, 5));
 
-        JPanel bottom = new JPanel();
+        // NORTH
+        JPanel north = new JPanel();
+        north.setLayout(new GridLayout(3, 1, 5, 5));
 
-        add("Center", messageList);
-        add("South", bottom);
+        JPanel north_1row = new JPanel();
+        north_1row.setLayout(new GridLayout(1, 2, 5, 5));
+        north_1row.add(new JLabel("Host:"));
+        north_1row.add(hostTxF);
+        north_1row.add(new JLabel("Port:"));
+        north_1row.add(portTxF);
 
-        bottom.setLayout(new GridLayout(6, 2, 5, 5));
-        bottom.add(hostLB);
-        bottom.add(hostTxF);
-        bottom.add(portLB);
-        bottom.add(portTxF);
+        JPanel north_2row = new JPanel();
+        north_2row.setLayout(new GridLayout(1, 1, 5, 5));
+        north_2row.add(new JLabel("User:"));
+        north_2row.add(userTxF);
 
-        bottom.add(userLB);
-        bottom.add(userTxF);
+        JPanel north_3row = new JPanel();
+        north_3row.setLayout(new GridLayout(1, 2, 5, 5));
+        north_3row.add(disconnectB);
+        north_3row.add(connectB);
 
-        bottom.add(messageLB);
-        bottom.add(messageTxF);
-        bottom.add(openB);
-        bottom.add(sendB);
-        bottom.add(closeB);
-        bottom.add(quitB);
+        north.add(north_1row);
+        north.add(north_2row);
+        north.add(north_3row);
+
+        // EAST
+        JPanel east = new JPanel();
+        east.setLayout(new BorderLayout(5, 5));
+
+        JScrollPane east_center = new JScrollPane(fileList);
+
+        JPanel east_south = new JPanel();
+        east_south.setLayout(new GridLayout(3, 2, 5, 5));
+        east_south.add(downloadB);
+        east_south.add(uploadB);
+        east_south.add(refreshB);
+        east_south.add(browseB);
+        east_south.add(fileLB);
+
+        east.add("Center", east_center);
+        east.add("South", east_south);
+
+        // CENTER
+        JPanel center = new JPanel();
+        center.setLayout(new BorderLayout(5, 5));
+
+        JScrollPane center_center = new JScrollPane(messageList);
+
+        JPanel center_south = new JPanel();
+        center_south.setLayout(new GridLayout());
+        center_south.add(messageTxF);
+        center_south.add(sendB);
+
+        center.add("Center", center_center);
+        center.add("South", center_south);
+
+        // WHOLE WINDOWS
+        add("Center", center);
+        add("North", north);
+        add("East", east);
+
+        applyFont(getContentPane(), myFont);
+
+        setupChatControls();
+        setupUploadControls();
+        setupListControls();
+        setupDownloadControls();
+
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
+    }
 
-        //All event handlers here
-        sendB.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                send(messageTxF.getText());
+    public void applyFont(Component c, Font f) {
+        if (c instanceof Container) {
+            for (Component v : ((Container) c).getComponents()) {
+                applyFont(v, f);
             }
-        });
+        }
+        c.setFont(f);
+    }
 
-        //All event handlers here
-        openB.addActionListener(new ActionListener() {
+    public void send(String message) {
+        client.handleMessageFromClientUI(message);
+    }
+
+    public void display(String message) {
+        now = LocalDateTime.now();
+        String formattedDate = now.format(formatter);
+
+        // display() is called from the client's network thread,
+        // but Swing must only be changed on its own UI thread.
+        // invokeLater hands this job to the UI thread.
+        SwingUtilities.invokeLater(() -> {
+            messageList.append(formattedDate + ": " + message + "\n");
+            messageList.setCaretPosition(messageList.getDocument().getLength());
+        });
+    }
+
+    public void connectToServer(String host, int port, String userName) {
+        try {
+            System.out.println("User Name as of C2Server:" + userName);
+            client = new ChatClient(host, port, this, userName);
+        }
+        catch (IOException exception) {
+            System.out.println("Error: Can't setup connection!!!!");
+            display("Can't connect to server");
+        }
+    }
+
+    // Vu: Check connected
+    public boolean checkConnected() {
+        if (client == null || !client.isConnected()) {
+            display("Connect to the server first!!");
+            return false;
+        }
+        return true;
+    }
+
+    private void setupChatControls() {
+
+        // Connect button
+        connectB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (client != null && client.isConnected()) {
-                    display("You are already connected\n");
-                } else {
+                    display("You are already connected");
+                }
+                else {
                     String host = hostTxF.getText();
                     int port = Integer.parseInt(portTxF.getText());
                     String userName = userTxF.getText();
@@ -74,29 +187,52 @@ public class GUIConsole extends JFrame implements ChatIF {
             }
         });
 
+        // Disconnect button
+        disconnectB.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (checkConnected()) {
+                    send("#logoff");
+                }
+            }
+        });
+
+        // Send button
+        sendB.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e)
+            {
+                if (client == null) {
+                    display("NOT YET CONNECT! CONNECT FIRST");
+                }
+                else {
+                    send(messageTxF.getText());
+                    messageTxF.setText("");
+                }
+            }
+        });
     }
 
-    public void send(String message) {
-        client.handleMessageFromClientUI(message);
+    private void setupUploadControls() {
+        browseB.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                final JFileChooser fc = new JFileChooser();
+                int returnVal = fc.showOpenDialog(GUIConsole.this);
+
+                if (returnVal == JFileChooser.APPROVE_OPTION) {
+                    selectedFile = fc.getSelectedFile();
+                    fileLB.setText("Selected file: " + selectedFile.getName());
+                }
+            }
+        });
     }
 
-    public void display(String message) {
-        messageList.insert(message + "\n", 0);
+    private void setupListControls() {
     }
 
-    public void connectToServer(String host, int port, String userName) {
-        try {
-            System.out.println("User Name as of C2Server:" + userName);
-            client = new ChatClient(host, port, this, userName);
-        } catch (IOException exception) {
-            System.out.println("Error: Can't setup connection!!!!"
-                    + " Terminating client.");
-            System.exit(1);
-        }
+    private void setupDownloadControls() {
     }
 
     //Test driver
-    static void main(String[] args) {
+    public static void main(String[] args) {
         GUIConsole gui = new GUIConsole("127.0.0.1", 5555);
     }
 }

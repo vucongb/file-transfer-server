@@ -1,1 +1,7 @@
 .idea/
+out/
+build/
+dist/
+nbproject/private/
+uploads/
+downloads/
