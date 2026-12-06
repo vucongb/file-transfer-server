@@ -34,7 +34,7 @@ public abstract class AbstractServer implements Runnable {
      */
     private int backlog = 10;
 
-    private ThreadGroup clientThreadGroup;
+    private final ThreadGroup clientThreadGroup;
 
     /**
      * Indicates if the listening thread is ready to stop. Set to false by

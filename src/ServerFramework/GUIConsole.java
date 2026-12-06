@@ -36,11 +36,11 @@ public class GUIConsole extends JFrame implements ChatIF {
     private final JTextField messageTxF = new JTextField("");
     private final JTextArea messageList = new JTextArea();
 
-    private JLabel fileLB = new JLabel("No file selected");
+    private final JLabel fileLB = new JLabel("No file selected");
 
-    private DefaultListModel<String> fileListModel = new DefaultListModel<>();
+    private final DefaultListModel<String> fileListModel = new DefaultListModel<>();
 
-    private JList<String> fileList = new JList<>(fileListModel);
+    private final JList<String> fileList = new JList<>(fileListModel);
 
     public GUIConsole(String host, int port) {
         super("Simple Chat GUI");
@@ -151,20 +151,19 @@ public class GUIConsole extends JFrame implements ChatIF {
 
     @Override
     public void showFileList(ArrayList<String> files) {
-    SwingUtilities.invokeLater(() -> {
-        fileListModel.clear();
-        for (String file : files) {
-            fileListModel.addElement(file);
-        }
-    });
-}
-    
+        SwingUtilities.invokeLater(() -> {
+            fileListModel.clear();
+            for (String file : files) {
+                fileListModel.addElement(file);
+            }
+        });
+    }
+
     public void connectToServer(String host, int port, String userName) {
         try {
             System.out.println("User Name as of C2Server:" + userName);
             client = new ChatClient(host, port, this, userName);
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             System.out.println("Error: Can't setup connection!!!!");
             display("Can't connect to server");
         }
@@ -186,8 +185,7 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (client != null && client.isConnected()) {
                     display("You are already connected");
-                }
-                else {
+                } else {
                     String host = hostTxF.getText();
                     int port = Integer.parseInt(portTxF.getText());
                     String userName = userTxF.getText();
@@ -209,12 +207,10 @@ public class GUIConsole extends JFrame implements ChatIF {
 
         // Send button
         sendB.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e)
-            {
+            public void actionPerformed(ActionEvent e) {
                 if (client == null) {
                     display("NOT YET CONNECT! CONNECT FIRST");
-                }
-                else {
+                } else {
                     send(messageTxF.getText());
                     messageTxF.setText("");
                 }
@@ -245,23 +241,23 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupListControls() {
-       refreshB.addActionListener(e -> {
-        if (checkConnected()) {
-            client.requestFileList();
-        }
-    }); 
+        refreshB.addActionListener(e -> {
+            if (checkConnected()) {
+                client.requestFileList();
+            }
+        });
     }
 
     private void setupDownloadControls() {
-         downloadB.addActionListener(e -> {
-        if (checkConnected()) {
-            client.requestFile(fileList.getSelectedValue());
-        }
-    });
+        downloadB.addActionListener(e -> {
+            if (checkConnected()) {
+                client.requestFile(fileList.getSelectedValue());
+            }
+        });
     }
 
     //Test driver
-    public static void main(String[] args) {
+    static void main(String[] args) {
         GUIConsole gui = new GUIConsole("127.0.0.1", 5555);
     }
 }

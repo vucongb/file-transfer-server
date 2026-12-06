@@ -67,8 +67,7 @@ public class ChatClient extends AbstractClient {
 
         if (msg instanceof Envelope) {
             handleEnvelopeFromServer(msg);
-        }
-        else {
+        } else {
             clientUI.display(msg.toString());
         }
     }
@@ -83,11 +82,9 @@ public class ChatClient extends AbstractClient {
 
                 clientUI.display(user);
             }
-        }
-        else if (env.getCommand().equals(Envelope.FTP_LIST)) {
+        } else if (env.getCommand().equals(Envelope.FTP_LIST)) {
             receiveFileList(env);
-        }
-        else if (env.getCommand().equals(Envelope.FTP_GET)) {
+        } else if (env.getCommand().equals(Envelope.FTP_GET)) {
             receiveFile(env);
         }
     }
@@ -101,12 +98,10 @@ public class ChatClient extends AbstractClient {
 
         if (message.charAt(0) == '#') {
             handleClientCommand(message);
-        }
-        else {
+        } else {
             try {
                 sendToServer(message);
-            }
-            catch (IOException e) {
+            } catch (IOException e) {
                 clientUI.display("Could not send message to server.  Terminating client.......");
                 quit();
             }
@@ -119,8 +114,7 @@ public class ChatClient extends AbstractClient {
     public void quit() {
         try {
             closeConnection();
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
         }
         System.exit(0);
     }
@@ -134,50 +128,40 @@ public class ChatClient extends AbstractClient {
         if (message.equals("#quit")) {
             clientUI.display("Shutting Down Client");
             quit();
-        }
-        else if (message.equals("#logoff")) {
+        } else if (message.equals("#logoff")) {
             clientUI.display("Disconnecting from server");
             try {
                 closeConnection();
+            } catch (IOException e) {
             }
-            catch (IOException e) {
-            }
-        }
-        else if (message.indexOf("#setHost") == 0) {
+        } else if (message.indexOf("#setHost") == 0) {
 
             if (isConnected()) {
                 clientUI.display("Cannot change host while connected");
-            }
-            else {
+            } else {
                 setHost(message.substring(9));
             }
 
-        }
-        else if (message.indexOf("#setPort") == 0) {
+        } else if (message.indexOf("#setPort") == 0) {
 
             if (isConnected()) {
                 clientUI.display("Cannot change port while connected");
-            }
-            else {
+            } else {
                 setPort(Integer.parseInt(message.substring(9)));
             }
 
-        }
-        else if (message.equals("#login")) {
+        } else if (message.equals("#login")) {
 
             if (isConnected()) {
                 clientUI.display("already connected");
-            }
-            else {
+            } else {
                 try {
                     openConnection();
-                }
-                catch (IOException e) {
+                } catch (IOException e) {
                     clientUI.display("failed to connect to server.");
                 }
             }
-        }
-        else {
+        } else {
             Envelope env = null;
 
             if (message.indexOf("#join") == 0) {
@@ -186,8 +170,7 @@ public class ChatClient extends AbstractClient {
                         = message.substring(message.indexOf(" "));
                 arg = arg.trim();
                 env = new Envelope(command, arg, "");
-            }
-            else if (message.indexOf("#pm") == 0) {
+            } else if (message.indexOf("#pm") == 0) {
                 String command = "pm";
                 String[] args = message.split(" ");
                 String arg1 = args[1];
@@ -198,22 +181,19 @@ public class ChatClient extends AbstractClient {
 
                 String arg2 = message.substring(message.indexOf(arg1) + arg1.length());
                 env.setArg2(arg2);
-            }
-            else if (message.indexOf("#yell") == 0) {
+            } else if (message.indexOf("#yell") == 0) {
                 String command = "yell";
                 String arg1 = message.substring(message.indexOf(" "));
                 arg1 = arg1.trim();
                 env = new Envelope(command, arg1);
-            }
-            else if (message.indexOf("#who") == 0) {
+            } else if (message.indexOf("#who") == 0) {
                 env = new Envelope();
                 env.setCommand("who");
             }
 
             try {
                 sendToServer(env);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -223,15 +203,13 @@ public class ChatClient extends AbstractClient {
     public void uploadFile(File file) {
         if (file == null) {
             clientUI.display("Please select a file");
-        }
-        else {
+        } else {
             try {
                 // read all bytes from a file
                 byte[] bytesFromFile = Files.readAllBytes(file.toPath());
                 // then put everything (command, name, bytes) in an envelope and send to server
                 sendToServer(new Envelope(Envelope.FTP_UPLOAD, file.getName(), bytesFromFile));
-            }
-            catch (IOException e) {
+            } catch (IOException e) {
                 clientUI.display("Couldn't upload the file!");
             }
         }
@@ -241,8 +219,7 @@ public class ChatClient extends AbstractClient {
     public void requestFileList() {
         try {
             sendToServer(new Envelope(Envelope.FTP_LIST, ""));
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             clientUI.display("Could not ask for the file list. Are you connected?");
         }
     }
@@ -256,33 +233,31 @@ public class ChatClient extends AbstractClient {
 
     // Dhipa: ask the server for one file
     public void requestFile(String fileName) {
-         if (fileName == null) {
-        clientUI.display("Pick a file in the list first.");
-        return;
-    }
+        if (fileName == null) {
+            clientUI.display("Pick a file in the list first.");
+            return;
+        }
 
-    try {
-        sendToServer(new Envelope(Envelope.FTP_GET, fileName));
-    }
-    catch (IOException e) {
-        clientUI.display("Could not ask for " + fileName + ". Are you connected?");
-    }
+        try {
+            sendToServer(new Envelope(Envelope.FTP_GET, fileName));
+        } catch (IOException e) {
+            clientUI.display("Could not ask for " + fileName + ". Are you connected?");
+        }
     }
 
     // Dhipa: the server answered #ftpget with the file's bytes
     private void receiveFile(Envelope env) {
-       String fileName = new File(env.getArg1()).getName();
-    byte[] data = (byte[]) env.getArg2();
+        String fileName = new File(env.getArg1()).getName();
+        byte[] data = (byte[]) env.getArg2();
 
-    try {
-        Path folder = Paths.get("downloads");
-        Files.createDirectories(folder);
-        Files.write(folder.resolve(fileName), data);
-        clientUI.display("Downloaded " + fileName + " to downloads/");
-    }
-    catch (IOException e) {
-        clientUI.display("Could not save " + fileName + ": " + e.getMessage());
-    }
+        try {
+            Path folder = Paths.get("downloads");
+            Files.createDirectories(folder);
+            Files.write(folder.resolve(fileName), data);
+            clientUI.display("Downloaded " + fileName + " to downloads/");
+        } catch (IOException e) {
+            clientUI.display("Could not save " + fileName + ": " + e.getMessage());
+        }
     }
 
     //Hook method implementations
