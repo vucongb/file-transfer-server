@@ -42,13 +42,13 @@ public class GUIConsole extends JFrame implements ChatIF {
 
     private final JList<String> fileList = new JList<>(fileListModel);
 
+    // SET AND CHANGE FONT SIZE
+    Font myFont = new Font("SansSerif", Font.PLAIN, 22);
+
     public GUIConsole(String host, int port) {
         super("Simple Chat GUI");
 
-        // SET AND CHANGE FONT SIZE
-        Font myFont = new Font("SansSerif", Font.PLAIN, 19);
-
-        setSize(800, 400);
+        setSize(1000, 500);
         setLayout(new BorderLayout(5, 5));
 
         // NORTH
@@ -185,13 +185,19 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (client != null && client.isConnected()) {
                     display("You are already connected");
-                } else {
+                }
+                else {
                     String host = hostTxF.getText();
                     int port = Integer.parseInt(portTxF.getText());
                     String userName = userTxF.getText();
                     System.out.println("User Name as of OpenB:" + userName);
 
                     connectToServer(host, port, userName);
+
+                    // Request the file list instantly after connected
+                    if (client != null && client.isConnected()) {
+                        client.requestFileList();
+                    }
                 }
             }
         });
@@ -222,6 +228,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         browseB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 final JFileChooser fc = new JFileChooser();
+                applyFont(fc, myFont);
                 int returnVal = fc.showOpenDialog(GUIConsole.this);
 
                 if (returnVal == JFileChooser.APPROVE_OPTION) {
@@ -235,6 +242,7 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
                     client.uploadFile(selectedFile);
+                    client.requestFileList();
                 }
             }
         });
