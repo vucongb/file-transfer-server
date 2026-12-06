@@ -121,7 +121,23 @@ public class EchoServer extends AbstractServer {
 
     // Dhipa: #fptget -> send back the bytes of uploads/<name>
     private void handleDownload(Envelope env, ConnectionToClient client) {
-        //
+        String fileName = new File(env.getArg1()).getName();
+    Path file = UPLOADS.resolve(fileName);
+
+    if (!Files.exists(file)) {
+        sendDirectlyToClient("File not found: " + fileName, client);
+        return;
+    }
+
+    try {
+        byte[] data = Files.readAllBytes(file);
+        sendDirectlyToClient(
+            new Envelope(Envelope.FTP_GET, fileName, data), client
+        );
+    }
+    catch (IOException e) {
+        sendDirectlyToClient("Download failed: " + e.getMessage(), client);
+    }
     }
 
     public void sendDirectlyToClient(Object message, ConnectionToClient client) {
