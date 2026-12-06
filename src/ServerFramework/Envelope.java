@@ -51,4 +51,8 @@ public class Envelope implements Serializable {
         this.arg2 = arg2;
     }
 
+    @Override
+    public String toString() {
+        return command + " " + arg1;
+    }
 }
