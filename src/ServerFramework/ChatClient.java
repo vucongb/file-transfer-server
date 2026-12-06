@@ -256,12 +256,33 @@ public class ChatClient extends AbstractClient {
 
     // Dhipa: ask the server for one file
     public void requestFile(String fileName) {
-        //
+         if (fileName == null) {
+        clientUI.display("Pick a file in the list first.");
+        return;
+    }
+
+    try {
+        sendToServer(new Envelope(Envelope.FTP_GET, fileName));
+    }
+    catch (IOException e) {
+        clientUI.display("Could not ask for " + fileName + ". Are you connected?");
+    }
     }
 
     // Dhipa: the server answered #ftpget with the file's bytes
     private void receiveFile(Envelope env) {
-        //
+       String fileName = new File(env.getArg1()).getName();
+    byte[] data = (byte[]) env.getArg2();
+
+    try {
+        Path folder = Paths.get("downloads");
+        Files.createDirectories(folder);
+        Files.write(folder.resolve(fileName), data);
+        clientUI.display("Downloaded " + fileName + " to downloads/");
+    }
+    catch (IOException e) {
+        clientUI.display("Could not save " + fileName + ": " + e.getMessage());
+    }
     }
 
     //Hook method implementations
