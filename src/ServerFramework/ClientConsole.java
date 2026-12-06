@@ -26,7 +26,7 @@ public class ClientConsole implements ChatIF {
      *
      * @param args[0] The host to connect to.
      */
-    static void main(String[] args) {
+    public static void main(String[] args) {
         String host = "";
         int port = 0;  //The port number
         String userName = "";
