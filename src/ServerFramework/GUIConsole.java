@@ -14,7 +14,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     ChatClient client;
 
     LocalDateTime now;
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("(HH:mm:ss)");
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("♨HH:mm:ss");
 
     private final JButton sendB = new JButton("Send");
 
@@ -120,6 +120,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         setupDownloadControls();
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setConnectedUI(false);
         setVisible(true);
     }
 
@@ -144,7 +145,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         // but Swing must only be changed on its own UI thread.
         // invokeLater hands this job to the UI thread.
         SwingUtilities.invokeLater(() -> {
-            messageList.append(formattedDate + ": " + message + "\n");
+            messageList.append(formattedDate + "▶ " + message + "\n");
             messageList.setCaretPosition(messageList.getDocument().getLength());
         });
     }
@@ -197,6 +198,7 @@ public class GUIConsole extends JFrame implements ChatIF {
                     // Request the file list instantly after connected
                     if (client != null && client.isConnected()) {
                         client.requestFileList();
+                        setConnectedUI(true);
                     }
                 }
             }
@@ -207,6 +209,7 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
                     send("#logoff");
+                    setConnectedUI(false);
                 }
             }
         });
@@ -262,6 +265,14 @@ public class GUIConsole extends JFrame implements ChatIF {
                 client.requestFile(fileList.getSelectedValue());
             }
         });
+    }
+
+    private void setConnectedUI(boolean on) {
+        connectB.setEnabled(!on);
+        disconnectB.setEnabled(on);
+        refreshB.setEnabled(on);
+        uploadB.setEnabled(on);
+        downloadB.setEnabled(on);
     }
 
     //Test driver

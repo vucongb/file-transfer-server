@@ -60,8 +60,14 @@ public class EchoServer extends AbstractServer {
             userName = userName.trim();
             client.setInfo("userName", userName);
             client.setInfo("room", "lobby");
-            this.sendToAllClients(userName + " has just joined.");
-        } else if (env.getCommand().equals("join")) {
+            if (userName.isBlank()) {
+                this.sendToAllClients("(No Username) has just joined.");
+            }
+            else {
+                this.sendToAllClients(userName + " has just joined.");
+            }
+        }
+        else if (env.getCommand().equals("join")) {
             client.setInfo("room", env.getArg1());
             this.sendDirectlyToClient("You are now in " + env.getArg1(), client);
 
