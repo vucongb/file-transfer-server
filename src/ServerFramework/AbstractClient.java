@@ -72,14 +72,12 @@ public abstract class AbstractClient implements Runnable {
             clientSocket = new Socket(host, port);
             output = new ObjectOutputStream(clientSocket.getOutputStream());
             input = new ObjectInputStream(clientSocket.getInputStream());
-        }
-        catch (IOException ex) // All three of the above must be closed when there is a failure
+        } catch (IOException ex) // All three of the above must be closed when there is a failure
         // to create any of them
         {
             try {
                 closeAll();
-            }
-            catch (Exception exc) {
+            } catch (Exception exc) {
             }
 
             throw ex; // Rethrow the exception.
@@ -116,8 +114,7 @@ public abstract class AbstractClient implements Runnable {
 
         try {
             closeAll();
-        }
-        finally {
+        } finally {
             // Call the hook method
             connectionClosed();
         }
@@ -199,19 +196,16 @@ public abstract class AbstractClient implements Runnable {
                 // msg by implementing the following method
                 handleMessageFromServer(msg);
             }
-        }
-        catch (Exception exception) {
+        } catch (Exception exception) {
             if (!readyToStop) {
                 try {
                     closeAll();
-                }
-                catch (Exception ex) {
+                } catch (Exception ex) {
                 }
 
                 connectionException(exception);
             }
-        }
-        finally {
+        } finally {
             clientReader = null;
         }
     }

@@ -14,7 +14,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     ChatClient client;
 
     LocalDateTime now;
-    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("(HH:mm:ss)");
+    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("♨HH:mm:ss");
 
     private final JButton sendB = new JButton("Send");
 
@@ -36,19 +36,19 @@ public class GUIConsole extends JFrame implements ChatIF {
     private final JTextField messageTxF = new JTextField("");
     private final JTextArea messageList = new JTextArea();
 
-    private JLabel fileLB = new JLabel("No file selected");
+    private final JLabel fileLB = new JLabel("No file selected");
 
-    private DefaultListModel<String> fileListModel = new DefaultListModel<>();
+    private final DefaultListModel<String> fileListModel = new DefaultListModel<>();
 
-    private JList<String> fileList = new JList<>(fileListModel);
+    private final JList<String> fileList = new JList<>(fileListModel);
+
+    // SET AND CHANGE FONT SIZE
+    Font myFont = new Font("SansSerif", Font.PLAIN, 22);
 
     public GUIConsole(String host, int port) {
         super("Simple Chat GUI");
 
-        // SET AND CHANGE FONT SIZE
-        Font myFont = new Font("SansSerif", Font.PLAIN, 19);
-
-        setSize(800, 400);
+        setSize(1000, 500);
         setLayout(new BorderLayout(5, 5));
 
         // NORTH
@@ -120,6 +120,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         setupDownloadControls();
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setConnectedUI(false);
         setVisible(true);
     }
 
@@ -144,27 +145,26 @@ public class GUIConsole extends JFrame implements ChatIF {
         // but Swing must only be changed on its own UI thread.
         // invokeLater hands this job to the UI thread.
         SwingUtilities.invokeLater(() -> {
-            messageList.append(formattedDate + ": " + message + "\n");
+            messageList.append(formattedDate + "▶ " + message + "\n");
             messageList.setCaretPosition(messageList.getDocument().getLength());
         });
     }
 
     @Override
     public void showFileList(ArrayList<String> files) {
-    SwingUtilities.invokeLater(() -> {
-        fileListModel.clear();
-        for (String file : files) {
-            fileListModel.addElement(file);
-        }
-    });
-}
-    
+        SwingUtilities.invokeLater(() -> {
+            fileListModel.clear();
+            for (String file : files) {
+                fileListModel.addElement(file);
+            }
+        });
+    }
+
     public void connectToServer(String host, int port, String userName) {
         try {
             System.out.println("User Name as of C2Server:" + userName);
             client = new ChatClient(host, port, this, userName);
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             System.out.println("Error: Can't setup connection!!!!");
             display("Can't connect to server");
         }
@@ -194,6 +194,12 @@ public class GUIConsole extends JFrame implements ChatIF {
                     System.out.println("User Name as of OpenB:" + userName);
 
                     connectToServer(host, port, userName);
+
+                    // Request the file list instantly after connected
+                    if (client != null && client.isConnected()) {
+                        client.requestFileList();
+                        setConnectedUI(true);
+                    }
                 }
             }
         });
@@ -203,18 +209,17 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
                     send("#logoff");
+                    setConnectedUI(false);
                 }
             }
         });
 
         // Send button
         sendB.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e)
-            {
+            public void actionPerformed(ActionEvent e) {
                 if (client == null) {
                     display("NOT YET CONNECT! CONNECT FIRST");
-                }
-                else {
+                } else {
                     send(messageTxF.getText());
                     messageTxF.setText("");
                 }
@@ -226,6 +231,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         browseB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 final JFileChooser fc = new JFileChooser();
+                applyFont(fc, myFont);
                 int returnVal = fc.showOpenDialog(GUIConsole.this);
 
                 if (returnVal == JFileChooser.APPROVE_OPTION) {
@@ -239,29 +245,38 @@ public class GUIConsole extends JFrame implements ChatIF {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
                     client.uploadFile(selectedFile);
+                    client.requestFileList();
                 }
             }
         });
     }
 
     private void setupListControls() {
-       refreshB.addActionListener(e -> {
-        if (checkConnected()) {
-            client.requestFileList();
-        }
-    }); 
+        refreshB.addActionListener(e -> {
+            if (checkConnected()) {
+                client.requestFileList();
+            }
+        });
     }
 
     private void setupDownloadControls() {
-         downloadB.addActionListener(e -> {
-        if (checkConnected()) {
-            client.requestFile(fileList.getSelectedValue());
-        }
-    });
+        downloadB.addActionListener(e -> {
+            if (checkConnected()) {
+                client.requestFile(fileList.getSelectedValue());
+            }
+        });
+    }
+
+    private void setConnectedUI(boolean on) {
+        connectB.setEnabled(!on);
+        disconnectB.setEnabled(on);
+        refreshB.setEnabled(on);
+        uploadB.setEnabled(on);
+        downloadB.setEnabled(on);
     }
 
     //Test driver
-    public static void main(String[] args) {
+    static void main(String[] args) {
         GUIConsole gui = new GUIConsole("127.0.0.1", 5555);
     }
 }
