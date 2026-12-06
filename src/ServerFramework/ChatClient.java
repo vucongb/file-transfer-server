@@ -66,22 +66,22 @@ public class ChatClient extends AbstractClient {
     public void handleMessageFromServer(Object msg) {
 
         if (msg instanceof Envelope) {
-            handleEvelopeFromServer(msg);
+            handleEnvelopeFromServer(msg);
         }
         else {
             clientUI.display(msg.toString());
         }
     }
 
-    public void handleEvelopeFromServer(Object msg) {
+    public void handleEnvelopeFromServer(Object msg) {
         Envelope env = (Envelope) msg;
 
         if (env.getCommand().equals("who")) {
             ArrayList<String> users = (ArrayList<String>) env.getArg2();
             System.out.println("count:" + users.size());
-            for (int i = 0; i < users.size(); i++) {
+            for (String user : users) {
 
-                clientUI.display(users.get(i));
+                clientUI.display(user);
             }
         }
         else if (env.getCommand().equals(Envelope.FTP_LIST)) {
@@ -221,24 +221,37 @@ public class ChatClient extends AbstractClient {
 
     // Vu: Send the chosen file to the server as #ftpUpload
     public void uploadFile(File file) {
-        //
+        if (file == null) {
+            clientUI.display("Please select a file");
+        }
+        else {
+            try {
+                // read all bytes from a file
+                byte[] bytesFromFile = Files.readAllBytes(file.toPath());
+                // then put everything (command, name, bytes) in an envelope and send to server
+                sendToServer(new Envelope(Envelope.FTP_UPLOAD, file.getName(), bytesFromFile));
+            }
+            catch (IOException e) {
+                clientUI.display("Couldn't upload the file!");
+            }
+        }
     }
 
     // Dhipa: ask the server for the list of uploaded files
     public void requestFileList() {
         try {
-        sendToServer(new Envelope(Envelope.FTP_LIST, ""));
-    }
-    catch (IOException e) {
-        clientUI.display("Could not ask for the file list. Are you connected?");
-    }
+            sendToServer(new Envelope(Envelope.FTP_LIST, ""));
+        }
+        catch (IOException e) {
+            clientUI.display("Could not ask for the file list. Are you connected?");
+        }
     }
 
     // Dhipa: the server answered #ftplist
     @SuppressWarnings("unchecked")
     private void receiveFileList(Envelope env) {
         ArrayList<String> files = (ArrayList<String>) env.getArg2();
-    clientUI.showFileList(files); 
+        clientUI.showFileList(files);
     }
 
     // Dhipa: ask the server for one file

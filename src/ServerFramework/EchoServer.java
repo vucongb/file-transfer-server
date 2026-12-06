@@ -100,7 +100,32 @@ public class EchoServer extends AbstractServer {
 
     // Vu: #ftpUpload -> save the bytes as uploads/<name>
     private void handleUpload(Envelope env, ConnectionToClient client) {
-        //
+        // Clean the name first because the name may contain the full path and lead to modifying the real file
+        String name = new File(env.getArg1()).getName();
+
+        // Arg2 of Envelope is Object (because it can carry anything),
+        // but now we know that we want byte so we need to convert to byte
+        byte[] bytes = (byte[]) env.getArg2();
+
+        // Write the file
+        try {
+            // Create uploads/ directory if not exist yet
+            Files.createDirectories(UPLOADS);
+
+            // Resolve the name and the path for the new file -> uploads/newfile
+            Path newFile = UPLOADS.resolve(name);
+
+            // Write the bytes into the files
+            Files.write(newFile, bytes);
+
+            // Send to client
+            sendDirectlyToClient("Uploaded " + name, client);
+        }
+        catch (IOException e) {
+            System.out.println("Upload failed!" + e.getMessage());
+            // Send to client
+            sendDirectlyToClient("Upload failed!" + e.getMessage(), client);
+        }
     }
 
     // Dhipa: #fptlist -> send back the names of the files in uploads/
