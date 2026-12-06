@@ -245,6 +245,11 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupDownloadControls() {
+         downloadB.addActionListener(e -> {
+        if (checkConnected()) {
+            client.requestFile(fileList.getSelectedValue());
+        }
+    });
     }
 
     //Test driver
