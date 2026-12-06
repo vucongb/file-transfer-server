@@ -243,7 +243,7 @@ public class EchoServer extends AbstractServer {
      * @param args[0] The port number to listen on. Defaults to 5555 if no
      *                argument is entered.
      */
-    static void main(String[] args) {
+    public static void main(String[] args) {
         int port = 0; //Port to listen on
 
         port = DEFAULT_PORT; //Set port to 5555
