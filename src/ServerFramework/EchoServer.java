@@ -54,6 +54,7 @@ public class EchoServer extends AbstractServer {
         }
     }
 
+    // Read the command on the Envelope and call the right handler
     public void handleEnvelopeCommand(Envelope env, ConnectionToClient client) {
         if (env.getCommand().equals("login")) {
             String userName = env.getArg1();
@@ -126,9 +127,10 @@ public class EchoServer extends AbstractServer {
         }
     }
 
-    // Dhipa: #fptlist -> send back the names of the files in uploads/
+    // Dhipa: #ftplist -> send back the names of the files in uploads/
     private void handleFileList(Envelope env, ConnectionToClient client) {
         ArrayList<String> files = new ArrayList<>();
+        // Names of all files in uploads/ (null if the folder doesn't exist yet)
         String[] names = UPLOADS.toFile().list();
 
         if (names != null) {
@@ -141,11 +143,13 @@ public class EchoServer extends AbstractServer {
         );
     }
 
-    // Dhipa: #fptget -> send back the bytes of uploads/<name>
+    // Dhipa: #ftpget -> send back the bytes of uploads/<name>
     private void handleDownload(Envelope env, ConnectionToClient client) {
+        // Clean the name (same as upload) so ../ can't leave uploads/
         String fileName = new File(env.getArg1()).getName();
         Path file = UPLOADS.resolve(fileName);
 
+        // Tell the client if the file is not there
         if (!Files.exists(file)) {
             sendDirectlyToClient("File not found: " + fileName, client);
             return;

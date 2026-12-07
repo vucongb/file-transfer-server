@@ -4,10 +4,12 @@ import java.io.Serializable;
 
 public class Envelope implements Serializable {
 
+    // Commands for file transfer (shared by client and server)
     public static final String FTP_UPLOAD = "#ftpUpload";
     public static final String FTP_LIST = "#ftplist";
     public static final String FTP_GET = "#ftpget";
 
+    // command = what to do, arg1 = a name, arg2 = the data (bytes or a list)
     private String command;
     private String arg1;
     private Object arg2;
@@ -52,6 +54,7 @@ public class Envelope implements Serializable {
     }
 
     @Override
+    // Vu: readable server log, e.g. "#ftpUpload photo.png" (no bytes)
     public String toString() {
         return command + " " + arg1;
     }
