@@ -72,6 +72,7 @@ public class ChatClient extends AbstractClient {
         }
     }
 
+    // Read the command on the Envelope and call the right method
     public void handleEnvelopeFromServer(Object msg) {
         Envelope env = (Envelope) msg;
 
@@ -119,6 +120,7 @@ public class ChatClient extends AbstractClient {
         System.exit(0);
     }
 
+    // Hook: the framework calls this after the connection is closed
     public void connectionClosed() {
         clientUI.display("Disconnected from server");
     }
@@ -200,6 +202,7 @@ public class ChatClient extends AbstractClient {
     }
 
     // Vu: Send the chosen file to the server as #ftpUpload
+    // Vu: send the chosen file to the server as #ftpUpload
     public void uploadFile(File file) {
         if (file == null) {
             clientUI.display("Please select a file");
@@ -246,6 +249,7 @@ public class ChatClient extends AbstractClient {
     }
 
     // Dhipa: the server answered #ftpget with the file's bytes
+    // Clean the name, then save the bytes in downloads/
     private void receiveFile(Envelope env) {
         String fileName = new File(env.getArg1()).getName();
         byte[] data = (byte[]) env.getArg2();

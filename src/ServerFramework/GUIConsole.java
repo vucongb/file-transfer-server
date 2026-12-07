@@ -28,6 +28,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     private final JButton connectB = new JButton("Connect");
     private final JButton disconnectB = new JButton("Disconnect");
 
+    // Vu: the file picked with Browse (null = nothing picked yet)
     private File selectedFile;
 
     private final JTextField portTxF = new JTextField("5555");
@@ -40,6 +41,7 @@ public class GUIConsole extends JFrame implements ChatIF {
 
     private final DefaultListModel<String> fileListModel = new DefaultListModel<>();
 
+    // Dhipa: the JList shows whatever is in fileListModel
     private final JList<String> fileList = new JList<>(fileListModel);
 
     // SET AND CHANGE FONT SIZE
@@ -124,6 +126,7 @@ public class GUIConsole extends JFrame implements ChatIF {
         setVisible(true);
     }
 
+    // Vu: set the font on c and on everything inside it (recursion)
     public void applyFont(Component c, Font f) {
         if (c instanceof Container) {
             for (Component v : ((Container) c).getComponents()) {
@@ -151,6 +154,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     @Override
+    // Dhipa: put the server's file names into the JList
     public void showFileList(ArrayList<String> files) {
         SwingUtilities.invokeLater(() -> {
             fileListModel.clear();
@@ -171,6 +175,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     // Vu: Check connected
+    // true if connected, else show a message and return false
     public boolean checkConnected() {
         if (client == null || !client.isConnected()) {
             display("Connect to the server first!!");
@@ -195,6 +200,7 @@ public class GUIConsole extends JFrame implements ChatIF {
 
                     connectToServer(host, port, userName);
 
+                    // only if the connection really worked
                     // Request the file list instantly after connected
                     if (client != null && client.isConnected()) {
                         client.requestFileList();
@@ -228,6 +234,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupUploadControls() {
+// Vu: Browse = pick a file on this computer, keep it for Upload
         browseB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 final JFileChooser fc = new JFileChooser();
@@ -241,6 +248,7 @@ public class GUIConsole extends JFrame implements ChatIF {
             }
         });
 
+// Vu: Upload = send the picked file, then refresh the list
         uploadB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
@@ -252,6 +260,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupListControls() {
+// Dhipa: Refresh = ask the server for the file list
         refreshB.addActionListener(e -> {
             if (checkConnected()) {
                 client.requestFileList();
@@ -260,6 +269,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupDownloadControls() {
+// Dhipa: Download = ask the server for the selected file
         downloadB.addActionListener(e -> {
             if (checkConnected()) {
                 client.requestFile(fileList.getSelectedValue());
@@ -267,6 +277,8 @@ public class GUIConsole extends JFrame implements ChatIF {
         });
     }
 
+    // Vu: turn buttons on/off depending on the connection
+    // Browse and Send always stay on
     private void setConnectedUI(boolean on) {
         connectB.setEnabled(!on);
         disconnectB.setEnabled(on);
