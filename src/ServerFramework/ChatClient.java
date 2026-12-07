@@ -202,7 +202,6 @@ public class ChatClient extends AbstractClient {
     }
 
     // Vu: Send the chosen file to the server as #ftpUpload
-    // Vu: send the chosen file to the server as #ftpUpload
     public void uploadFile(File file) {
         if (file == null) {
             clientUI.display("Please select a file");

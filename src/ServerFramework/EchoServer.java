@@ -253,8 +253,6 @@ public class EchoServer extends AbstractServer {
         port = DEFAULT_PORT; //Set port to 5555
 
         EchoServer sv = new EchoServer(port);
-
-        // I removed the try catch block here because the constructor already called it
     }
 
     protected void clientConnected(ConnectionToClient client) {
