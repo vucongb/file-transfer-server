@@ -234,7 +234,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupUploadControls() {
-// Vu: Browse = pick a file on this computer, keep it for Upload
+        // Vu: Browse = pick a file on this computer, keep it for Upload
         browseB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 final JFileChooser fc = new JFileChooser();
@@ -248,7 +248,7 @@ public class GUIConsole extends JFrame implements ChatIF {
             }
         });
 
-// Vu: Upload = send the picked file, then refresh the list
+        // Vu: Upload = send the picked file, then refresh the list
         uploadB.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (checkConnected()) {
@@ -260,7 +260,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupListControls() {
-// Dhipa: Refresh = ask the server for the file list
+        // Dhipa: Refresh = ask the server for the file list
         refreshB.addActionListener(e -> {
             if (checkConnected()) {
                 client.requestFileList();
@@ -269,7 +269,7 @@ public class GUIConsole extends JFrame implements ChatIF {
     }
 
     private void setupDownloadControls() {
-// Dhipa: Download = ask the server for the selected file
+        // Dhipa: Download = ask the server for the selected file
         downloadB.addActionListener(e -> {
             if (checkConnected()) {
                 client.requestFile(fileList.getSelectedValue());
